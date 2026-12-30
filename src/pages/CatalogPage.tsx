@@ -36,31 +36,22 @@ export const CatalogPage: React.FC = () => {
         }}
       >
         <div>
-          <span
-            style={{
-              fontSize: '0.74rem',
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: 'var(--ink-muted)',
-              fontWeight: 600,
-            }}
-          >
+          <span className="mova-pill mova-pill-accent" style={{ marginBottom: 12 }}>
             Drop 01 · 2×S/100 · 3×S/140
           </span>
           <h1
             className="font-display"
             style={{
-              margin: '6px 0 0',
-              fontSize: 'clamp(2rem, 4vw, 3.2rem)',
+              margin: 0,
+              fontSize: 'clamp(1.85rem, 3.8vw, 3rem)',
               textTransform: 'uppercase',
-              letterSpacing: '-0.04em',
             }}
           >
             Catálogo Completo
           </h1>
         </div>
 
-        <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+        <span className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--cream-muted)' }}>
           {filtered.length} {filtered.length === 1 ? 'prenda' : 'prendas'}
         </span>
       </motion.div>
@@ -84,15 +75,17 @@ export const CatalogPage: React.FC = () => {
                 key={color}
                 type="button"
                 onClick={() => setColorFilter(color)}
+                className="font-mono"
                 style={{
                   padding: '9px 18px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  border: '1px solid var(--ink)',
-                  background: active ? 'var(--ink)' : 'transparent',
-                  color: active ? 'var(--paper)' : 'var(--ink)',
+                  borderRadius: '999px',
+                  border: active ? '1px solid var(--accent)' : '1px solid var(--line-strong)',
+                  background: active ? 'var(--accent)' : 'var(--surface)',
+                  color: active ? '#fff' : 'var(--cream-soft)',
                   transition: 'all 0.2s ease',
                 }}
               >
@@ -105,7 +98,8 @@ export const CatalogPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <label
             htmlFor="sort-select"
-            style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-muted)' }}
+            className="font-mono"
+            style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}
           >
             Ordenar:
           </label>
@@ -114,7 +108,7 @@ export const CatalogPage: React.FC = () => {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'featured' | 'az' | 'za')}
             className="field-input"
-            style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem' }}
+            style={{ width: 'auto', padding: '9px 14px', fontSize: '0.82rem', borderRadius: '999px' }}
           >
             <option value="featured">Destacados</option>
             <option value="az">Nombre: A–Z</option>

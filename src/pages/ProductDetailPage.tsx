@@ -17,7 +17,6 @@ export const ProductDetailPage: React.FC = () => {
   const [qty, setQty] = useState(1);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
 
-  // Interactive zoom lens state
   const [zoomActive, setZoomActive] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
@@ -45,9 +44,10 @@ export const ProductDetailPage: React.FC = () => {
     <div className="container-xl" style={{ paddingTop: 32, paddingBottom: 48 }}>
       {/* Breadcrumb */}
       <div
+        className="font-mono"
         style={{
-          fontSize: '0.78rem',
-          color: 'var(--ink-muted)',
+          fontSize: '0.72rem',
+          color: 'var(--cream-muted)',
           marginBottom: 24,
           display: 'flex',
           gap: 8,
@@ -59,7 +59,7 @@ export const ProductDetailPage: React.FC = () => {
         <span>/</span>
         <Link to="/collections/all">Catálogo</Link>
         <span>/</span>
-        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{product.shortTitle}</span>
+        <span style={{ color: 'var(--cream)', fontWeight: 700 }}>{product.shortTitle}</span>
       </div>
 
       {/* Main Detail Grid */}
@@ -67,7 +67,7 @@ export const ProductDetailPage: React.FC = () => {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 'clamp(28px, 5vw, 64px)',
+          gap: 'clamp(28px, 5vw, 56px)',
           alignItems: 'start',
         }}
       >
@@ -79,8 +79,9 @@ export const ProductDetailPage: React.FC = () => {
             onMouseMove={handleMouseMove}
             style={{
               position: 'relative',
-              background: 'radial-gradient(circle at 50% 45%, #ffffff 0%, #eae5de 100%)',
-              border: '1px solid var(--line)',
+              background: 'radial-gradient(circle at 50% 45%, #ffffff 0%, #ebe7e0 100%)',
+              borderRadius: '24px',
+              border: '1px solid rgba(241, 237, 228, 0.2)',
               aspectRatio: '1 / 1.08',
               overflow: 'hidden',
               cursor: zoomActive ? 'zoom-in' : 'default',
@@ -111,14 +112,16 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Zoom Hint */}
             <div
+              className="font-mono"
               style={{
                 position: 'absolute',
                 top: 14,
                 right: 14,
-                background: 'rgba(244,241,237,0.88)',
-                border: '1px solid var(--line)',
-                padding: '5px 10px',
-                fontSize: '0.68rem',
+                background: 'rgba(16, 16, 18, 0.82)',
+                color: '#f1ede4',
+                borderRadius: '999px',
+                padding: '6px 12px',
+                fontSize: '0.64rem',
                 fontWeight: 600,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
@@ -128,7 +131,7 @@ export const ProductDetailPage: React.FC = () => {
                 pointerEvents: 'none',
               }}
             >
-              <ZoomIn size={13} /> {zoomActive ? 'Inspeccionando' : 'Pasa el mouse para zoom'}
+              <ZoomIn size={13} /> {zoomActive ? 'Inspeccionando' : 'Hover para zoom'}
             </div>
 
             {product.images.length > 1 && (
@@ -141,13 +144,15 @@ export const ProductDetailPage: React.FC = () => {
                   }
                   style={{
                     position: 'absolute',
-                    left: 12,
+                    left: 14,
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    width: 40,
-                    height: 40,
-                    background: 'rgba(255,255,255,0.88)',
-                    border: '1px solid var(--line)',
+                    width: 42,
+                    height: 42,
+                    borderRadius: '999px',
+                    background: 'rgba(16, 16, 18, 0.82)',
+                    color: '#f1ede4',
+                    border: '1px solid rgba(255,255,255,0.16)',
                     display: 'grid',
                     placeItems: 'center',
                   }}
@@ -160,13 +165,15 @@ export const ProductDetailPage: React.FC = () => {
                   onClick={() => setActiveImage((i) => (i + 1) % product.images.length)}
                   style={{
                     position: 'absolute',
-                    right: 12,
+                    right: 14,
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    width: 40,
-                    height: 40,
-                    background: 'rgba(255,255,255,0.88)',
-                    border: '1px solid var(--line)',
+                    width: 42,
+                    height: 42,
+                    borderRadius: '999px',
+                    background: 'rgba(16, 16, 18, 0.82)',
+                    color: '#f1ede4',
+                    border: '1px solid rgba(255,255,255,0.16)',
                     display: 'grid',
                     placeItems: 'center',
                   }}
@@ -187,8 +194,9 @@ export const ProductDetailPage: React.FC = () => {
                 style={{
                   width: 88,
                   height: 96,
-                  background: '#fff',
-                  border: activeImage === idx ? '2px solid var(--ink)' : '1px solid var(--line)',
+                  borderRadius: '14px',
+                  background: 'var(--studio-stage)',
+                  border: activeImage === idx ? '2px solid var(--accent)' : '1px solid var(--line)',
                   padding: 6,
                   transition: 'border-color 0.2s ease',
                 }}
@@ -204,53 +212,48 @@ export const ProductDetailPage: React.FC = () => {
         </div>
 
         {/* Right: Sticky Product Info */}
-        <div style={{ position: 'sticky', top: 90 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <span
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                color: 'var(--ink-muted)',
-              }}
-            >
-              {product.fit} · {product.color}
-            </span>
+        <div style={{ position: 'sticky', top: 100 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <span className="mova-pill">{product.fit} · {product.color}</span>
+            {product.badge && <span className="mova-pill mova-pill-accent">{product.badge}</span>}
           </div>
 
           <h1
             className="font-display"
             style={{
-              fontSize: 'clamp(1.9rem, 3.6vw, 3rem)',
-              lineHeight: 1.02,
+              fontSize: 'clamp(1.7rem, 3.2vw, 2.55rem)',
+              lineHeight: 1.08,
               textTransform: 'uppercase',
-              letterSpacing: '-0.04em',
-              margin: '0 0 14px',
+              margin: '0 0 16px',
             }}
           >
             {product.title}
           </h1>
 
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 14 }}>
-            <span style={{ fontSize: '1.85rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 18 }}>
+            <span className="font-display" style={{ fontSize: '1.85rem', fontWeight: 700 }}>
               S/. {product.price.toFixed(2)}
             </span>
             <span
+              className="font-mono"
               style={{
-                fontSize: '0.78rem',
+                fontSize: '0.74rem',
                 fontWeight: 600,
-                color: '#2b6e3f',
+                color: 'var(--success)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
+                gap: 6,
+                padding: '5px 12px',
+                borderRadius: '999px',
+                background: 'rgba(52, 211, 153, 0.12)',
+                border: '1px solid rgba(52, 211, 153, 0.3)',
               }}
             >
               <Sparkles size={13} /> 2× S/100 · 3× S/140
             </span>
           </div>
 
-          <p style={{ fontSize: '0.92rem', color: 'var(--ink-muted)', lineHeight: 1.65, marginBottom: 24 }}>
+          <p style={{ fontSize: '0.94rem', color: 'var(--cream-muted)', lineHeight: 1.68, marginBottom: 26 }}>
             {product.description}
           </p>
 
@@ -264,7 +267,10 @@ export const ProductDetailPage: React.FC = () => {
                 marginBottom: 10,
               }}
             >
-              <span style={{ fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <span
+                className="font-mono"
+                style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}
+              >
                 Talla: {selectedSize}
               </span>
               <button
@@ -273,8 +279,9 @@ export const ProductDetailPage: React.FC = () => {
                 style={{
                   background: 'none',
                   border: 0,
-                  fontSize: '0.76rem',
+                  fontSize: '0.78rem',
                   textDecoration: 'underline',
+                  color: 'var(--cream-soft)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 5,
@@ -292,14 +299,16 @@ export const ProductDetailPage: React.FC = () => {
                     key={size}
                     type="button"
                     onClick={() => setSelectedSize(size)}
+                    className="font-mono"
                     style={{
                       position: 'relative',
                       padding: '13px 0',
                       fontWeight: 700,
                       fontSize: '0.88rem',
-                      border: '1px solid var(--ink)',
+                      borderRadius: '999px',
+                      border: active ? '1px solid var(--cream)' : '1px solid var(--line-strong)',
                       background: 'transparent',
-                      color: active ? 'var(--paper)' : 'var(--ink)',
+                      color: active ? 'var(--ink-dark)' : 'var(--cream)',
                       zIndex: 1,
                       transition: 'color 0.2s ease',
                     }}
@@ -311,7 +320,8 @@ export const ProductDetailPage: React.FC = () => {
                         style={{
                           position: 'absolute',
                           inset: 0,
-                          background: 'var(--ink)',
+                          borderRadius: '999px',
+                          background: 'var(--cream)',
                           zIndex: -1,
                         }}
                       />
@@ -330,21 +340,25 @@ export const ProductDetailPage: React.FC = () => {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  border: '1px solid var(--ink)',
+                  border: '1px solid var(--line-strong)',
+                  borderRadius: '999px',
+                  background: 'var(--surface)',
                 }}
               >
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  style={{ background: 'none', border: 0, padding: '0 14px', height: '100%' }}
+                  style={{ background: 'none', border: 0, padding: '0 16px', height: '100%', color: 'var(--cream)' }}
                 >
                   −
                 </button>
-                <span style={{ padding: '0 10px', fontWeight: 700 }}>{qty}</span>
+                <span className="font-mono" style={{ padding: '0 8px', fontWeight: 700 }}>
+                  {qty}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQty((q) => q + 1)}
-                  style={{ background: 'none', border: 0, padding: '0 14px', height: '100%' }}
+                  style={{ background: 'none', border: 0, padding: '0 16px', height: '100%', color: 'var(--cream)' }}
                 >
                   +
                 </button>
@@ -353,25 +367,34 @@ export const ProductDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => addItem(product.id, selectedSize, qty)}
-                className="btn-primary"
+                className="btn-accent"
                 style={{ flex: 1 }}
               >
                 <ShoppingBag size={16} /> Agregar al carrito
               </button>
             </div>
 
-            <button type="button" onClick={handleBuyNow} className="btn-outline" style={{ width: '100%' }}>
+            <button type="button" onClick={handleBuyNow} className="btn-primary" style={{ width: '100%' }}>
               Comprar ahora
             </button>
           </div>
 
           {/* Accordions */}
-          <div style={{ borderTop: '1px solid var(--line)' }}>
-            <details open style={{ borderBottom: '1px solid var(--line)', padding: '14px 0' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Especificaciones de la prenda
+          <div className="mova-panel" style={{ padding: '0 22px' }}>
+            <details open style={{ borderBottom: '1px solid var(--line)', padding: '16px 0' }}>
+              <summary
+                className="font-mono"
+                style={{
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  fontSize: '0.78rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                }}
+              >
+                + Especificaciones de la prenda
               </summary>
-              <ul style={{ margin: '12px 0 4px', paddingLeft: 18, fontSize: '0.86rem', color: 'var(--ink-muted)', lineHeight: 1.7 }}>
+              <ul style={{ margin: '12px 0 4px', paddingLeft: 18, fontSize: '0.88rem', color: 'var(--cream-muted)', lineHeight: 1.75 }}>
                 <li>{product.fabric}</li>
                 {product.details.map((d) => (
                   <li key={d}>{d}</li>
@@ -379,11 +402,20 @@ export const ProductDetailPage: React.FC = () => {
               </ul>
             </details>
 
-            <details style={{ borderBottom: '1px solid var(--line)', padding: '14px 0' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Envíos y contraentrega
+            <details style={{ padding: '16px 0' }}>
+              <summary
+                className="font-mono"
+                style={{
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  fontSize: '0.78rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                }}
+              >
+                + Envíos y contraentrega
               </summary>
-              <p style={{ margin: '10px 0 0', fontSize: '0.86rem', color: 'var(--ink-muted)', lineHeight: 1.65 }}>
+              <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: 'var(--cream-muted)', lineHeight: 1.68 }}>
                 Envíos a todo el Perú por agencia Shalom (24–72h). Contraentrega en Lima Metropolitana previa coordinación por WhatsApp.
               </p>
             </details>
@@ -392,24 +424,18 @@ export const ProductDetailPage: React.FC = () => {
       </div>
 
       {/* Related Products */}
-      <section style={{ marginTop: 80, paddingTop: 40, borderTop: '1px solid var(--line)' }}>
+      <section style={{ marginTop: 84, paddingTop: 44, borderTop: '1px solid var(--line)' }}>
         <h2
           className="font-display"
           style={{
-            fontSize: 'clamp(1.4rem, 2.4vw, 2rem)',
+            fontSize: 'clamp(1.3rem, 2.3vw, 1.9rem)',
             textTransform: 'uppercase',
             marginBottom: 28,
           }}
         >
           También te puede interesar
         </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: 24,
-          }}
-        >
+        <div className="collection-grid">
           {related.map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} />
           ))}
@@ -427,7 +453,8 @@ export const ProductDetailPage: React.FC = () => {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(12,12,12,0.6)',
+              background: 'rgba(0,0,0,0.72)',
+              backdropFilter: 'blur(6px)',
               zIndex: 100,
               display: 'grid',
               placeItems: 'center',
@@ -439,31 +466,40 @@ export const ProductDetailPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              className="mova-panel"
               style={{
-                background: 'var(--paper)',
-                border: '1px solid var(--ink)',
+                background: 'var(--surface-elevated)',
                 maxWidth: 480,
                 width: '100%',
                 padding: 28,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                <h3 className="font-display" style={{ margin: 0, textTransform: 'uppercase' }}>
-                  Guía de Tallas · Boxy Oversize
+                <h3 className="font-display" style={{ margin: 0, fontSize: '1.05rem', textTransform: 'uppercase' }}>
+                  Guía de Tallas · Boxy
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowSizeGuide(false)}
-                  style={{ background: 'none', border: 0, padding: 4 }}
+                  style={{
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '999px',
+                    width: 34,
+                    height: 34,
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: 'var(--cream)',
+                  }}
                 >
-                  <X size={20} />
+                  <X size={16} />
                 </button>
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+              <table className="font-mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--ink)', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid var(--line-strong)', textAlign: 'left', color: 'var(--cream-muted)' }}>
                     <th style={{ padding: '10px 6px' }}>Talla</th>
-                    <th style={{ padding: '10px 6px' }}>Ancho (pecho)</th>
+                    <th style={{ padding: '10px 6px' }}>Ancho</th>
                     <th style={{ padding: '10px 6px' }}>Largo</th>
                     <th style={{ padding: '10px 6px' }}>Manga</th>
                   </tr>
@@ -471,15 +507,15 @@ export const ProductDetailPage: React.FC = () => {
                 <tbody>
                   {SIZE_GUIDE.map((row) => (
                     <tr key={row.size} style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '10px 6px', fontWeight: 700 }}>{row.size}</td>
-                      <td style={{ padding: '10px 6px' }}>{row.ancho}</td>
-                      <td style={{ padding: '10px 6px' }}>{row.largo}</td>
-                      <td style={{ padding: '10px 6px' }}>{row.manga}</td>
+                      <td style={{ padding: '11px 6px', fontWeight: 700, color: 'var(--accent-hover)' }}>{row.size}</td>
+                      <td style={{ padding: '11px 6px' }}>{row.ancho}</td>
+                      <td style={{ padding: '11px 6px' }}>{row.largo}</td>
+                      <td style={{ padding: '11px 6px' }}>{row.manga}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 14, marginBottom: 0 }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--cream-muted)', marginTop: 14, marginBottom: 0 }}>
                 Medidas aproximadas en plano (±1.5 cm). Fit amplio: elige tu talla habitual para un look boxy oversize.
               </p>
             </motion.div>

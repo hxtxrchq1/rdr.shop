@@ -39,7 +39,6 @@ export const PackBuilderSection: React.FC = () => {
       next[activeSlotIndex] = { ...next[activeSlotIndex], product };
       return next;
     });
-    // Advance to next slot automatically for smooth flow
     if (activeSlotIndex < packSize - 1) {
       setActiveSlotIndex(activeSlotIndex + 1);
     }
@@ -85,40 +84,41 @@ export const PackBuilderSection: React.FC = () => {
       >
         <div>
           <span
+            className="font-mono"
             style={{
-              fontSize: '0.74rem',
-              letterSpacing: '0.16em',
+              fontSize: '0.72rem',
+              letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: 'var(--ink-muted)',
+              color: 'var(--accent-hover)',
               fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
             }}
           >
-            <Sparkles size={13} color="#b89b6a" /> Probador Interactivo
+            <Sparkles size={13} /> Probador Interactivo
           </span>
           <h2
             className="font-display"
             style={{
-              margin: '6px 0 0',
-              fontSize: 'clamp(1.8rem, 3.6vw, 3rem)',
-              fontWeight: 800,
-              letterSpacing: '-0.04em',
+              margin: '8px 0 0',
+              fontSize: 'clamp(1.7rem, 3.4vw, 2.75rem)',
+              fontWeight: 700,
               textTransform: 'uppercase',
-              lineHeight: 1,
+              lineHeight: 1.05,
             }}
           >
             Arma Tu Pack
           </h2>
         </div>
 
-        {/* Pack 2 vs Pack 3 Toggle */}
+        {/* Pack 2 vs Pack 3 Pill Toggle */}
         <div
           style={{
             display: 'inline-flex',
-            border: '1px solid var(--ink)',
-            background: 'var(--paper-alt)',
+            border: '1px solid var(--line-strong)',
+            borderRadius: '999px',
+            background: 'var(--surface)',
             padding: 4,
             gap: 4,
           }}
@@ -135,15 +135,18 @@ export const PackBuilderSection: React.FC = () => {
                 }}
                 style={{
                   position: 'relative',
-                  padding: '9px 18px',
+                  padding: '10px 20px',
                   border: 0,
+                  borderRadius: '999px',
                   background: 'transparent',
-                  color: active ? 'var(--paper)' : 'var(--ink)',
-                  fontSize: '0.78rem',
+                  color: active ? '#fff' : 'var(--cream-muted)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.06em',
                   textTransform: 'uppercase',
                   zIndex: 1,
+                  transition: 'color 0.2s ease',
                 }}
               >
                 {active && (
@@ -153,7 +156,8 @@ export const PackBuilderSection: React.FC = () => {
                     style={{
                       position: 'absolute',
                       inset: 0,
-                      background: 'var(--ink)',
+                      borderRadius: '999px',
+                      background: 'var(--accent)',
                       zIndex: -1,
                     }}
                   />
@@ -165,27 +169,29 @@ export const PackBuilderSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Studio Grid: Left Standing Model | Right Garment & Slot Builder */}
+      {/* Main Studio Grid */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 'clamp(24px, 4vw, 48px)',
+          gap: 'clamp(22px, 3.5vw, 40px)',
           alignItems: 'stretch',
         }}
       >
-        {/* LEFT: Standing Model Live Preview */}
+        {/* LEFT: Studio Live Preview */}
         <div
           style={{
             position: 'relative',
             background:
-              'radial-gradient(circle at 50% 35%, #ffffff 0%, #eae4dc 65%, #dcd4ca 100%)',
-            border: '1px solid var(--ink)',
+              'radial-gradient(circle at 50% 35%, #ffffff 0%, #edeae3 68%, #ded8cd 100%)',
+            borderRadius: '24px',
+            border: '1px solid rgba(241, 237, 228, 0.2)',
             minHeight: 520,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             overflow: 'hidden',
+            color: '#101012',
           }}
         >
           {/* Top Studio HUD */}
@@ -194,28 +200,32 @@ export const PackBuilderSection: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '16px 18px',
+              padding: '18px 20px',
               zIndex: 3,
+              gap: 12,
             }}
           >
             <div>
               <span
+                className="font-mono"
                 style={{
-                  fontSize: '0.68rem',
-                  letterSpacing: '0.14em',
+                  fontSize: '0.66rem',
+                  letterSpacing: '0.12em',
                   textTransform: 'uppercase',
-                  color: 'var(--ink-muted)',
+                  color: '#52525b',
                   fontWeight: 700,
                 }}
               >
                 {hoveredProduct ? 'Vista previa rápida' : `Prenda 0${activeSlotIndex + 1} del pack`}
               </span>
               <div
+                className="font-display"
                 style={{
-                  fontWeight: 800,
-                  fontSize: '0.95rem',
+                  fontWeight: 700,
+                  fontSize: '0.92rem',
                   textTransform: 'uppercase',
-                  marginTop: 2,
+                  marginTop: 4,
+                  color: '#101012',
                 }}
               >
                 {activeProduct.shortTitle}
@@ -229,12 +239,15 @@ export const PackBuilderSection: React.FC = () => {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: 'rgba(244,241,237,0.9)',
-                border: '1px solid var(--ink)',
-                padding: '7px 12px',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
+                background: '#101012',
+                color: '#f1ede4',
+                border: 0,
+                borderRadius: '999px',
+                padding: '8px 14px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.68rem',
+                fontWeight: 600,
+                letterSpacing: '0.06em',
                 textTransform: 'uppercase',
               }}
             >
@@ -242,7 +255,7 @@ export const PackBuilderSection: React.FC = () => {
             </button>
           </div>
 
-          {/* Standing Model Image with Surreal Morph */}
+          {/* Model Image */}
           <div
             style={{
               position: 'relative',
@@ -253,7 +266,6 @@ export const PackBuilderSection: React.FC = () => {
               padding: '0 16px',
             }}
           >
-            {/* Subtle floor shadow */}
             <div
               style={{
                 position: 'absolute',
@@ -261,7 +273,7 @@ export const PackBuilderSection: React.FC = () => {
                 width: '55%',
                 height: 22,
                 borderRadius: '50%',
-                background: 'radial-gradient(ellipse at center, rgba(18,18,18,0.22) 0%, transparent 72%)',
+                background: 'radial-gradient(ellipse at center, rgba(16,16,18,0.22) 0%, transparent 72%)',
                 pointerEvents: 'none',
               }}
             />
@@ -271,12 +283,12 @@ export const PackBuilderSection: React.FC = () => {
                 key={`${activeProduct.id}-${modelViewIndex}`}
                 src={activeProduct.images[modelViewIndex] || activeProduct.images[0]}
                 alt={activeProduct.title}
-                initial={{ opacity: 0, y: 18, scale: 0.96, filter: 'blur(4px)' }}
+                initial={{ opacity: 0, y: 16, scale: 0.96, filter: 'blur(4px)' }}
                 animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
-                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -10, scale: 0.98, filter: 'blur(4px)' }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 style={{
-                  maxHeight: 460,
+                  maxHeight: 450,
                   width: '100%',
                   objectFit: 'contain',
                   mixBlendMode: 'multiply',
@@ -289,15 +301,16 @@ export const PackBuilderSection: React.FC = () => {
 
           {/* Bottom Spec Strip */}
           <div
+            className="font-mono"
             style={{
-              borderTop: '1px solid var(--line)',
-              padding: '12px 18px',
-              background: 'rgba(244,241,237,0.72)',
+              borderTop: '1px solid rgba(16, 16, 18, 0.1)',
+              padding: '12px 20px',
+              background: 'rgba(255, 255, 255, 0.55)',
               backdropFilter: 'blur(6px)',
               display: 'flex',
               justifyContent: 'space-between',
-              fontSize: '0.76rem',
-              color: 'var(--ink-muted)',
+              fontSize: '0.72rem',
+              color: '#3f3f46',
               zIndex: 3,
             }}
           >
@@ -306,21 +319,22 @@ export const PackBuilderSection: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT: Pack Slots + Garment Picker */}
+        {/* RIGHT: Dark Pack Slots + Garment Picker */}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22 }}>
           {/* Step 1: Slots */}
           <div>
             <div
+              className="font-mono"
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.7rem',
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: 'var(--ink-muted)',
-                marginBottom: 10,
+                color: 'var(--cream-muted)',
+                marginBottom: 12,
               }}
             >
-              1. Selecciona un espacio y elige tu polo
+              01 · Selecciona un espacio y elige tu polo
             </div>
 
             <div style={{ display: 'grid', gap: 10 }}>
@@ -333,21 +347,23 @@ export const PackBuilderSection: React.FC = () => {
                     whileHover={{ x: 2 }}
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '58px 1fr auto',
+                      gridTemplateColumns: '60px 1fr auto',
                       gap: 14,
                       alignItems: 'center',
                       padding: 10,
+                      borderRadius: '16px',
                       cursor: 'pointer',
-                      border: isSelected ? '2px solid var(--ink)' : '1px solid var(--line-strong)',
-                      background: isSelected ? '#fff' : 'var(--card-bg)',
+                      border: isSelected ? '1.5px solid var(--accent)' : '1px solid var(--line)',
+                      background: isSelected ? 'var(--surface-elevated)' : 'var(--surface)',
                       transition: 'border-color 0.2s ease, background-color 0.2s ease',
                     }}
                   >
                     <div
                       style={{
-                        width: 58,
+                        width: 60,
                         height: 62,
-                        background: 'var(--paper-alt)',
+                        borderRadius: '12px',
+                        background: 'var(--studio-stage)',
                         display: 'grid',
                         placeItems: 'center',
                         padding: 4,
@@ -362,11 +378,30 @@ export const PackBuilderSection: React.FC = () => {
                       )}
                     </div>
 
-                    <div>
-                      <div style={{ fontSize: '0.68rem', color: 'var(--ink-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div
+                        className="font-mono"
+                        style={{
+                          fontSize: '0.64rem',
+                          color: isSelected ? '#ff9096' : 'var(--cream-muted)',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                        }}
+                      >
                         Polo 0{idx + 1} {isSelected && '· Editando'}
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', textTransform: 'uppercase' }}>
+                      <div
+                        className="font-display"
+                        style={{
+                          fontWeight: 600,
+                          fontSize: '0.8rem',
+                          textTransform: 'uppercase',
+                          marginTop: 2,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {slot.product ? slot.product.shortTitle : 'Elige una prenda'}
                       </div>
                     </div>
@@ -378,14 +413,17 @@ export const PackBuilderSection: React.FC = () => {
                           key={sz}
                           type="button"
                           onClick={() => handleSlotSizeChange(idx, sz)}
+                          className="font-mono"
                           style={{
                             width: 30,
                             height: 30,
-                            fontSize: '0.7rem',
+                            borderRadius: '999px',
+                            fontSize: '0.68rem',
                             fontWeight: 700,
                             border: '1px solid var(--line-strong)',
-                            background: slot.size === sz ? 'var(--ink)' : 'transparent',
-                            color: slot.size === sz ? 'var(--paper)' : 'var(--ink)',
+                            background: slot.size === sz ? 'var(--cream)' : 'transparent',
+                            color: slot.size === sz ? 'var(--ink-dark)' : 'var(--cream-soft)',
+                            transition: 'all 0.2s ease',
                           }}
                         >
                           {sz}
@@ -401,22 +439,23 @@ export const PackBuilderSection: React.FC = () => {
           {/* Step 2: Garment Picker */}
           <div>
             <div
+              className="font-mono"
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.7rem',
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: 'var(--ink-muted)',
-                marginBottom: 10,
+                color: 'var(--cream-muted)',
+                marginBottom: 12,
               }}
             >
-              2. Toca o pasa el mouse para probarte las prendas
+              02 · Toca o pasa el mouse para probarte las prendas
             </div>
 
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
                 gap: 10,
               }}
             >
@@ -434,17 +473,18 @@ export const PackBuilderSection: React.FC = () => {
                     style={{
                       textAlign: 'left',
                       padding: 8,
-                      border: isInActiveSlot ? '2px solid var(--ink)' : '1px solid var(--line-strong)',
-                      background: isInActiveSlot ? '#fff' : 'var(--card-bg)',
-                      position: 'relative',
+                      borderRadius: '14px',
+                      border: isInActiveSlot ? '1.5px solid var(--accent)' : '1px solid var(--line)',
+                      background: isInActiveSlot ? 'var(--surface-elevated)' : 'var(--surface)',
                     }}
                   >
                     <div
                       style={{
                         aspectRatio: '1 / 1.05',
-                        background: 'var(--paper)',
+                        borderRadius: '10px',
+                        background: 'var(--studio-stage)',
                         padding: 6,
-                        marginBottom: 6,
+                        marginBottom: 8,
                       }}
                     >
                       <img
@@ -455,17 +495,20 @@ export const PackBuilderSection: React.FC = () => {
                     </div>
                     <div
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.68rem',
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
+                        color: 'var(--cream)',
                       }}
                     >
                       {p.shortTitle}
                     </div>
-                    <div style={{ fontSize: '0.66rem', color: 'var(--ink-muted)' }}>{p.color}</div>
+                    <div className="font-mono" style={{ fontSize: '0.62rem', color: 'var(--cream-muted)' }}>
+                      {p.color}
+                    </div>
                   </motion.button>
                 );
               })}
@@ -475,10 +518,11 @@ export const PackBuilderSection: React.FC = () => {
           {/* Summary & CTA */}
           <div
             style={{
-              border: '1px solid var(--ink)',
-              background: 'var(--stone)',
-              color: 'var(--paper)',
-              padding: 20,
+              border: '1px solid rgba(200, 35, 44, 0.45)',
+              borderRadius: '20px',
+              background: 'linear-gradient(135deg, #1b1213 0%, #141416 100%)',
+              color: 'var(--cream)',
+              padding: 22,
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -487,12 +531,26 @@ export const PackBuilderSection: React.FC = () => {
             }}
           >
             <div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                Ahorras S/. {savings.toFixed(2)} con tu pack
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '0.68rem',
+                  color: '#ff9096',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em',
+                }}
+              >
+                ✦ Ahorras S/. {savings.toFixed(2)} con tu pack
               </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 4 }}>
-                <span style={{ fontSize: '1.6rem', fontWeight: 800 }}>S/. {packPrice}.00</span>
-                <span style={{ fontSize: '0.88rem', color: 'rgba(244,241,237,0.55)', textDecoration: 'line-through' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 6 }}>
+                <span className="font-display" style={{ fontSize: '1.55rem', fontWeight: 700 }}>
+                  S/. {packPrice}
+                </span>
+                <span
+                  className="font-mono"
+                  style={{ fontSize: '0.84rem', color: 'var(--cream-muted)', textDecoration: 'line-through' }}
+                >
                   S/. {regularPrice}.00
                 </span>
               </div>
@@ -501,12 +559,16 @@ export const PackBuilderSection: React.FC = () => {
             <button
               type="button"
               onClick={handleAddPackToCart}
-              className="btn-primary"
-              style={{
-                background: addedFeedback ? '#2b6e3f' : 'var(--paper)',
-                color: addedFeedback ? '#fff' : 'var(--ink)',
-                borderColor: addedFeedback ? '#2b6e3f' : 'var(--paper)',
-              }}
+              className={addedFeedback ? 'btn-primary' : 'btn-accent'}
+              style={
+                addedFeedback
+                  ? {
+                      background: '#16a34a',
+                      color: '#fff',
+                      borderColor: '#16a34a',
+                    }
+                  : undefined
+              }
             >
               {addedFeedback ? (
                 <>
@@ -514,7 +576,7 @@ export const PackBuilderSection: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <ShoppingBag size={16} /> Agregar Pack al Carrito
+                  <ShoppingBag size={16} /> Agregar Pack
                 </>
               )}
             </button>

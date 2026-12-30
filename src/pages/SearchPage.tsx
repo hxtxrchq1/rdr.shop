@@ -25,20 +25,23 @@ export const SearchPage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         style={{ maxWidth: 680, marginBottom: 40 }}
       >
-        <h1 className="font-display" style={{ margin: '0 0 18px', textTransform: 'uppercase', fontSize: 'clamp(1.9rem, 3.5vw, 2.8rem)' }}>
+        <h1
+          className="font-display"
+          style={{ margin: '0 0 18px', textTransform: 'uppercase', fontSize: 'clamp(1.85rem, 3.5vw, 2.75rem)' }}
+        >
           Buscar
         </h1>
         <div style={{ position: 'relative' }}>
           <Search
             size={18}
-            style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }}
+            style={{ position: 'absolute', left: 18, top: '50%', transform: 'translateY(-50%)', color: 'var(--cream-muted)' }}
           />
           <input
             type="search"
             autoFocus
             placeholder="Busca por nombre o color (ej. Travis, White, Heavyweight...)"
             className="field-input"
-            style={{ paddingLeft: 42 }}
+            style={{ paddingLeft: 48, borderRadius: '999px' }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -46,15 +49,9 @@ export const SearchPage: React.FC = () => {
       </motion.div>
 
       {results.length === 0 ? (
-        <p style={{ color: 'var(--ink-muted)' }}>No encontramos prendas para “{query}”.</p>
+        <p style={{ color: 'var(--cream-muted)' }}>No encontramos prendas para “{query}”.</p>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-            gap: '32px 24px',
-          }}
-        >
+        <div className="collection-grid">
           {results.map((product, i) => (
             <ProductCard key={product.id} product={product} index={i} />
           ))}

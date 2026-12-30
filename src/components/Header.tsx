@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useCart } from '../context/CartContext';
+import { BRAND_LOGO_TRANSPARENT, BRAND_NAME, WHATSAPP_URL } from '../data/products';
 
 export const Header: React.FC = () => {
   const { pricing, openDrawer } = useCart();
@@ -46,7 +47,7 @@ export const Header: React.FC = () => {
             left: 0,
             right: 0,
             height: 2,
-            background: 'var(--gold)',
+            background: 'var(--accent)',
             transformOrigin: '0% 50%',
             scaleX: smoothProgress,
             zIndex: 50,
@@ -54,7 +55,9 @@ export const Header: React.FC = () => {
         />
 
         <div className="announcement-bar">
-          2 polos por S/100 · 3 por S/140 · Envíos a todo el Perú por Shalom
+          <span>✦</span>
+          <span>2 polos por S/100 · 3 por S/140 · Envíos a todo el Perú por Shalom</span>
+          <span>✦</span>
         </div>
 
         <header className="site-header-inner">
@@ -64,26 +67,33 @@ export const Header: React.FC = () => {
               display: 'grid',
               gridTemplateColumns: '1fr auto 1fr',
               alignItems: 'center',
-              height: 62,
+              height: 68,
+              gap: 16,
             }}
           >
-            <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+            {/* Left Nav */}
+            <nav style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Abrir menú"
                 style={{
                   display: 'none',
-                  background: 'none',
-                  border: 0,
-                  padding: 4,
+                  background: 'rgba(241, 237, 228, 0.08)',
+                  border: '1px solid var(--line-strong)',
+                  borderRadius: '999px',
+                  width: 38,
+                  height: 38,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--cream)',
                 }}
                 className="mobile-menu-btn"
               >
-                <Menu size={22} />
+                <Menu size={18} />
               </button>
 
-              <div className="desktop-links" style={{ display: 'flex', gap: 28 }}>
+              <div className="desktop-links" style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
                 <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                   Inicio
                 </NavLink>
@@ -108,69 +118,103 @@ export const Header: React.FC = () => {
               </div>
             </nav>
 
+            {/* Center Logo (fades in on scroll so it never duplicates the Hero logo) */}
             <Link
               to="/"
+              aria-label={BRAND_NAME}
               style={{
-                textAlign: 'center',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 opacity: overHero ? 0 : 1,
                 pointerEvents: overHero ? 'none' : 'auto',
-                transition: 'opacity 0.3s ease',
+                transform: overHero ? 'translateY(-6px)' : 'translateY(0)',
+                transition: 'opacity 0.3s ease, transform 0.3s ease',
               }}
             >
-              <span className="rdrest-wordmark" style={{ fontSize: 'clamp(1.3rem, 2.3vw, 1.85rem)' }}>
-                RDREST.
-              </span>
+              <img
+                src={BRAND_LOGO_TRANSPARENT}
+                alt={BRAND_NAME}
+                style={{
+                  height: 'clamp(28px, 3.2vw, 36px)',
+                  width: 'auto',
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45))',
+                }}
+              />
             </Link>
 
+            {/* Right Actions */}
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                gap: 20,
+                gap: 12,
               }}
             >
               <Link
                 to="/search"
                 aria-label="Buscar"
-                className="nav-link"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 14px',
+                  borderRadius: '999px',
+                  border: '1px solid var(--line)',
+                  background: 'rgba(241, 237, 228, 0.04)',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--cream-soft)',
+                  transition: 'all 0.2s ease',
+                }}
               >
-                <Search size={16} />
+                <Search size={15} />
                 <span className="hide-sm">Buscar</span>
               </Link>
 
               <button
                 type="button"
                 onClick={openDrawer}
-                className="nav-link"
                 style={{
-                  background: 'none',
-                  border: 0,
+                  background: 'var(--cream)',
+                  color: 'var(--ink-dark)',
+                  border: '1px solid var(--cream)',
+                  borderRadius: '999px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 7,
-                  padding: '4px 0',
+                  gap: 8,
+                  padding: '8px 14px',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  transition: 'transform 0.2s ease',
                 }}
               >
-                <ShoppingBag size={16} />
-                <span>Carrito</span>
+                <ShoppingBag size={15} />
+                <span className="hide-sm">Carrito</span>
                 <motion.span
                   key={pricing.totalItems}
-                  initial={{ scale: 1.4 }}
+                  initial={{ scale: 1.45 }}
                   animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 18 }}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     minWidth: 20,
                     height: 20,
-                    padding: '0 5px',
-                    fontSize: '0.7rem',
+                    padding: '0 6px',
+                    borderRadius: '999px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.68rem',
                     fontWeight: 700,
-                    background: overHero ? '#fff' : 'var(--ink)',
-                    color: overHero ? 'var(--ink)' : 'var(--paper)',
+                    background: 'var(--accent)',
+                    color: '#fff',
                   }}
                 >
                   {pricing.totalItems}
@@ -181,6 +225,7 @@ export const Header: React.FC = () => {
         </header>
       </div>
 
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -192,7 +237,8 @@ export const Header: React.FC = () => {
               style={{
                 position: 'fixed',
                 inset: 0,
-                background: 'rgba(0,0,0,0.55)',
+                background: 'rgba(0,0,0,0.72)',
+                backdropFilter: 'blur(6px)',
                 zIndex: 60,
               }}
             />
@@ -206,9 +252,10 @@ export const Header: React.FC = () => {
                 top: 0,
                 left: 0,
                 bottom: 0,
-                width: 'min(85vw, 340px)',
-                background: 'var(--paper)',
-                color: 'var(--ink)',
+                width: 'min(86vw, 340px)',
+                background: 'var(--bg)',
+                color: 'var(--cream)',
+                borderRight: '1px solid var(--line)',
                 zIndex: 70,
                 padding: 24,
                 display: 'flex',
@@ -226,45 +273,78 @@ export const Header: React.FC = () => {
                     borderBottom: '1px solid var(--line)',
                   }}
                 >
-                  <span className="rdrest-wordmark" style={{ fontSize: '1.6rem' }}>
-                    RDREST.
-                  </span>
+                  <img
+                    src={BRAND_LOGO_TRANSPARENT}
+                    alt={BRAND_NAME}
+                    style={{ height: 38, width: 'auto', objectFit: 'contain' }}
+                  />
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}
-                    style={{ background: 'none', border: 0, padding: 4 }}
+                    aria-label="Cerrar menú"
+                    style={{
+                      background: 'var(--surface-elevated)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '999px',
+                      width: 36,
+                      height: 36,
+                      display: 'grid',
+                      placeItems: 'center',
+                      color: 'var(--cream)',
+                    }}
                   >
-                    <X size={22} />
+                    <X size={18} />
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gap: 18, marginTop: 28 }}>
+                <div style={{ display: 'grid', gap: 10, marginTop: 28 }}>
                   {[
-                    { to: '/', label: 'Inicio' },
-                    { to: '/collections/all', label: 'Catálogo' },
-                    { to: '/blogs/noticias', label: 'Lookbook & Noticias' },
-                    { to: '/pages/contact', label: 'Contacto' },
-                    { to: '/search', label: 'Buscar' },
-                    { to: '/cart', label: 'Carrito' },
+                    { to: '/', label: 'Inicio', idx: '01' },
+                    { to: '/collections/all', label: 'Catálogo', idx: '02' },
+                    { to: '/blogs/noticias', label: 'Lookbook & Noticias', idx: '03' },
+                    { to: '/pages/contact', label: 'Contacto', idx: '04' },
+                    { to: '/search', label: 'Buscar', idx: '05' },
+                    { to: '/cart', label: 'Carrito', idx: '06' },
                   ].map((item) => (
                     <Link
                       key={item.to}
                       to={item.to}
                       style={{
-                        fontSize: '1.15rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        background: 'var(--surface)',
+                        border: '1px solid var(--line)',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '0.88rem',
                         fontWeight: 600,
-                        letterSpacing: '0.06em',
                         textTransform: 'uppercase',
                       }}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      <span className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--accent)' }}>
+                        {item.idx}
+                      </span>
                     </Link>
                   ))}
                 </div>
               </div>
 
-              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 16, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                RDREST. · Lima, Perú
+              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 16, display: 'grid', gap: 10 }}>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-accent"
+                  style={{ width: '100%', padding: '12px 18px', fontSize: '0.78rem' }}
+                >
+                  WhatsApp Directo ↗
+                </a>
+                <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--cream-muted)', textAlign: 'center' }}>
+                  {BRAND_NAME} · Lima, Perú
+                </span>
               </div>
             </motion.aside>
           </>
@@ -272,7 +352,7 @@ export const Header: React.FC = () => {
       </AnimatePresence>
 
       <style>{`
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
           .desktop-links { display: none !important; }
           .mobile-menu-btn { display: inline-flex !important; }
           .hide-sm { display: none; }

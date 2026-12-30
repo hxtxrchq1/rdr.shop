@@ -1,374 +1,283 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Layers, ShieldCheck, Truck } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Layers, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
+import {
+  BRAND_LOGO_BG,
+  BRAND_LOGO_TRANSPARENT,
+  BRAND_NAME,
+  PRODUCTS,
+  WHATSAPP_URL,
+} from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { PackBuilderSection } from '../components/PackBuilderSection';
 
+const EASE_CINEMATIC: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export const HomePage: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
-  const navigate = useNavigate();
+  const lookbookRef = useRef<HTMLElement>(null);
+  const collectionRef = useRef<HTMLElement>(null);
 
-  const [heroHovered, setHeroHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 820px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, {
-    stiffness: isMobile ? 42 : 320,
-    damping: isMobile ? 18 : 28,
-    mass: isMobile ? 1.2 : 0.4,
-  });
-  const smoothY = useSpring(mouseY, {
-    stiffness: isMobile ? 42 : 320,
-    damping: isMobile ? 18 : 28,
-    mass: isMobile ? 1.2 : 0.4,
-  });
-
-  // On mobile, smoothly wander the glowing spotlight across the hero at random positions
-  useEffect(() => {
-    if (!isMobile) return;
-    setHeroHovered(false);
-
-    const pickTarget = () => {
-      const rect = heroRef.current?.getBoundingClientRect();
-      if (!rect || rect.width === 0 || rect.height === 0) return;
-      const x = rect.width * (0.18 + Math.random() * 0.64);
-      const y = rect.height * (0.18 + Math.random() * 0.56);
-      mouseX.set(x);
-      mouseY.set(y);
-    };
-
-    // Start centered, then drift smoothly
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (rect) {
-      mouseX.set(rect.width * 0.5);
-      mouseY.set(rect.height * 0.42);
-    }
-
-    const firstMove = setTimeout(pickTarget, 400);
-    const interval = setInterval(pickTarget, 2400);
-    return () => {
-      clearTimeout(firstMove);
-      clearInterval(interval);
-    };
-  }, [isMobile, mouseX, mouseY]);
-
-  const lightActive = isMobile || heroHovered;
-
-  // Portal / Spotlight glow radius expands smoothly on hover (or stays softly pulsing on mobile)
-  const lightRadius = useSpring(isMobile ? 210 : heroHovered ? 320 : 120, {
-    stiffness: 180,
-    damping: 24,
-  });
-  const lightMask = useMotionTemplate`radial-gradient(circle ${lightRadius}px at ${smoothX}px ${smoothY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.65) 42%, rgba(0,0,0,0) 100%)`;
-  const lightAura = useMotionTemplate`radial-gradient(circle ${lightRadius}px at ${smoothX}px ${smoothY}px, rgba(255, 245, 225, 0.36) 0%, rgba(184, 155, 106, 0.16) 45%, rgba(0, 0, 0, 0) 78%)`;
-
-  const { scrollYProgress } = useScroll({
+  // Hero scroll progress (smoothed with spring for silky wheel/trackpad motion)
+  const { scrollYProgress: rawHeroProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+  const heroProgress = useSpring(rawHeroProgress, {
+    stiffness: 90,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
-  const heroImgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const heroImgScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
-  const wordmarkY = useTransform(scrollYProgress, [0, 1], ['0%', '32%']);
-  const wordmarkOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.12]);
+  // Multi-layer hero depth parallax
+  const bgY = useTransform(heroProgress, [0, 1], ['0%', '26%']);
+  const bgScale = useTransform(heroProgress, [0, 1], [1.05, 1.18]);
+  const bgOpacity = useTransform(heroProgress, [0, 1], [1, 0.35]);
 
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (isMobile) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
-  };
+  const orbitScale = useTransform(heroProgress, [0, 1], [1, 1.24]);
+  const orbitOpacity = useTransform(heroProgress, [0, 0.85], [1, 0]);
+
+  const auraY = useTransform(heroProgress, [0, 1], ['0%', '35%']);
+  const logoY = useTransform(heroProgress, [0, 1], ['0%', '34%']);
+  const logoScale = useTransform(heroProgress, [0, 1], [1, 0.88]);
+  const logoOpacity = useTransform(heroProgress, [0, 0.72], [1, 0]);
+  const scrollCueOpacity = useTransform(heroProgress, [0, 0.18], [1, 0]);
+
+  // Collection header subtle parallax
+  const { scrollYProgress: rawCollectionProgress } = useScroll({
+    target: collectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const collectionProgress = useSpring(rawCollectionProgress, {
+    stiffness: 100,
+    damping: 28,
+    restDelta: 0.001,
+  });
+  const collectionHeaderX = useTransform(collectionProgress, [0, 0.5], [-18, 0]);
+  const marqueeShiftX = useTransform(collectionProgress, [0, 1], ['0%', '-6%']);
+
+  // Lookbook image continuous window parallax
+  const { scrollYProgress: rawLookbookProgress } = useScroll({
+    target: lookbookRef,
+    offset: ['start end', 'end start'],
+  });
+  const lookbookProgress = useSpring(rawLookbookProgress, {
+    stiffness: 90,
+    damping: 26,
+    restDelta: 0.001,
+  });
+  const lookbookImgY = useTransform(lookbookProgress, [0, 1], ['-9%', '9%']);
+  const lookbookImgScale = useTransform(lookbookProgress, [0, 1], [1.18, 1.06]);
+  const badgeY = useTransform(lookbookProgress, [0, 1], [14, -14]);
 
   return (
     <div>
-      {/* SURREAL CASTLE HERO WITH PORTAL REVEAL & CIRCULAR BUY CURSOR */}
+      {/* MOVA CINEMATIC HERO */}
       <section
         ref={heroRef}
-        onMouseEnter={(e) => {
-          if (isMobile) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          mouseX.set(e.clientX - rect.left);
-          mouseY.set(e.clientY - rect.top);
-          setHeroHovered(true);
-        }}
-        onMouseLeave={() => {
-          if (isMobile) return;
-          setHeroHovered(false);
-        }}
-        onMouseMove={handleHeroMouseMove}
-        onClick={() => navigate('/collections/all')}
         style={{
           position: 'relative',
-          height: '100vh',
+          height: '100svh',
           minHeight: 620,
+          maxHeight: 980,
+          paddingTop: 108,
+          paddingBottom: 28,
+          display: 'grid',
+          gridTemplateRows: '1fr auto 1fr auto',
+          alignItems: 'center',
+          justifyItems: 'center',
           overflow: 'hidden',
-          background: '#11100f',
-          color: '#fff',
-          cursor: !isMobile && heroHovered ? 'none' : 'pointer',
+          background: 'var(--bg-deep)',
+          color: 'var(--cream)',
         }}
       >
-        {/* LAYER 1 (Base): Moody Twilight Castle Campaign */}
+        {/* Atmospheric campaign backdrop (rich twilight visibility + silky parallax) */}
         <motion.img
           src="/images/castle-campaign.png"
-          alt="RDREST. Castle Campaign"
+          alt={`${BRAND_NAME} Campaign`}
           style={{
             position: 'absolute',
             inset: 0,
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: 'center',
-            y: heroImgY,
-            scale: heroImgScale,
-            filter: lightActive
-              ? 'brightness(0.46) contrast(1.12) saturate(0.85)'
-              : 'brightness(0.72) contrast(1.06)',
-            transition: 'filter 0.6s ease',
+            objectPosition: 'center 28%',
+            y: bgY,
+            scale: bgScale,
+            opacity: bgOpacity,
+            filter: 'brightness(0.56) contrast(1.08) saturate(0.84)',
+            willChange: 'transform, opacity',
           }}
         />
 
-        {/* LAYER 2 (Illuminated Image Reveal): Brightened Castle Campaign masked by soft radial light */}
+        {/* Editorial twilight scrim + subtle crimson aura */}
         <motion.div
           style={{
             position: 'absolute',
             inset: 0,
-            maskImage: lightMask,
-            WebkitMaskImage: lightMask,
-            pointerEvents: 'none',
-            zIndex: 1,
-          }}
-        >
-          <motion.img
-            src="/images/castle-campaign.png"
-            alt=""
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center',
-              y: heroImgY,
-              scale: heroImgScale,
-              filter: 'brightness(1.38) contrast(1.06) saturate(1.15)',
-            }}
-          />
-        </motion.div>
-
-        {/* LAYER 3 (Volumetric Warm Light Aura following the mouse / drifting on mobile) */}
-        <motion.div
-          animate={{ opacity: lightActive ? 1 : 0 }}
-          transition={{ duration: 0.4 }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: lightAura,
-            mixBlendMode: 'screen',
-            pointerEvents: 'none',
-            zIndex: 2,
-          }}
-        />
-
-        {/* Editorial Vignette */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
+            y: auraY,
             background:
-              'linear-gradient(180deg, rgba(10,10,10,0.42) 0%, rgba(10,10,10,0.05) 40%, rgba(10,10,10,0.22) 72%, rgba(10,10,10,0.72) 100%)',
+              'radial-gradient(ellipse 52% 40% at 50% 48%, rgba(200, 35, 44, 0.22) 0%, transparent 72%), linear-gradient(180deg, rgba(6,6,7,0.72) 0%, rgba(6,6,7,0.18) 32%, rgba(6,6,7,0.34) 64%, rgba(11,11,12,0.98) 100%)',
             pointerEvents: 'none',
-            zIndex: 2,
+            willChange: 'transform',
           }}
         />
 
-        {/* Giant Centered RDREST. Wordmark */}
+        {/* Subtle corner frame glow ring on scroll (kept ultra-clean, far outside logo) */}
         <motion.div
           style={{
             position: 'absolute',
             inset: 0,
-            display: 'grid',
-            placeItems: 'center',
-            padding: '0 4vw',
             pointerEvents: 'none',
-            y: wordmarkY,
-            opacity: wordmarkOpacity,
-            zIndex: 3,
+            scale: orbitScale,
+            opacity: orbitOpacity,
+            background:
+              'radial-gradient(circle at 50% 50%, transparent 38%, rgba(6,6,7,0.32) 100%)',
+            willChange: 'transform, opacity',
           }}
-        >
-          <motion.h1
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="rdrest-wordmark"
-            style={{
-              margin: 0,
-              fontSize: 'clamp(2.8rem, 12.2vw, 11.5rem)',
-              color: '#fff',
-              textShadow: '0 8px 40px rgba(0,0,0,0.35)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            RDREST.
-          </motion.h1>
-        </motion.div>
+        />
 
-        {/* Bottom Minimal CTA */}
-        <div
+        {/* Top optical spacer */}
+        <div />
+
+        {/* Centerpiece Stack — fits cleanly above the fold with zero gap */}
+        <motion.div
           className="container-xl"
           style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 'clamp(28px, 6vh, 52px)',
+            position: 'relative',
+            zIndex: 3,
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 20,
-            zIndex: 4,
+            textAlign: 'center',
+            gap: 'clamp(16px, 2.4vh, 24px)',
+            width: '100%',
+            y: logoY,
+            scale: logoScale,
+            opacity: logoOpacity,
+            willChange: 'transform, opacity',
           }}
         >
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.78 }}
-            transition={{ delay: 0.5 }}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.85, ease: EASE_CINEMATIC }}
             style={{
-              fontSize: '0.72rem',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              fontWeight: 600,
+              width: 'min(84vw, 560px)',
+              margin: '0 auto',
             }}
           >
-          </motion.span>
+            <img
+              src={BRAND_LOGO_TRANSPARENT}
+              alt={BRAND_NAME}
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 18px 48px rgba(0, 0, 0, 0.72))',
+              }}
+            />
+          </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.25 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Link
-              to="/collections/all"
-              className="btn-primary"
-              style={{
-                background: '#fff',
-                color: 'var(--ink)',
-                borderColor: '#fff',
-              }}
-            >
-              Explorar colección <ArrowRight size={15} />
-            </Link>
-          </motion.div>
-        </div>
-
-        {/* SURREAL CIRCULAR "COMPRAR" CURSOR (desktop only) */}
-        {!isMobile && (
-        <motion.div
-          animate={{
-            opacity: heroHovered ? 1 : 0,
-            scale: heroHovered ? 1 : 0.4,
-          }}
-          transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            x: smoothX,
-            y: smoothY,
-            translateX: '-50%',
-            translateY: '-50%',
-            width: 112,
-            height: 112,
-            pointerEvents: 'none',
-            zIndex: 10,
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
-          <svg
-            viewBox="0 0 120 120"
-            className="cursor-spin-ring"
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-          >
-            <defs>
-              <path
-                id="buyCirclePath"
-                d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
-              />
-            </defs>
-            <text
-              fill="#f4f1ed"
-              fontSize="8.6"
-              fontWeight="700"
-              letterSpacing="2.4"
-              style={{ textTransform: 'uppercase' }}
-            >
-              <textPath href="#buyCirclePath">
-                • COMPRAR AHORA • RDREST. • VER DROP
-              </textPath>
-            </text>
-          </svg>
-
-          <div
+            transition={{ duration: 0.65, delay: 0.26, ease: EASE_CINEMATIC }}
             style={{
-              width: 54,
-              height: 54,
-              borderRadius: '50%',
-              background: 'rgba(244, 241, 237, 0.94)',
-              color: '#121212',
-              display: 'grid',
-              placeItems: 'center',
-              boxShadow: '0 8px 28px rgba(0,0,0,0.45)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 12,
+              justifyContent: 'center',
+              marginTop: 8,
             }}
           >
-            <span
-              className="rdrest-wordmark"
+            <Link to="/collections/all" className="btn-accent">
+              Ver Colección <ArrowRight size={16} />
+            </Link>
+            <a href="#arma-tu-pack" className="btn-primary">
+              Arma Tu Pack
+            </a>
+          </motion.div>
+        </motion.div>
+
+        {/* Bottom optical spacer */}
+        <div />
+
+        {/* Minimal Scroll Cue */}
+        <motion.div
+          style={{
+            position: 'relative',
+            zIndex: 3,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 8,
+            opacity: scrollCueOpacity,
+            pointerEvents: 'none',
+          }}
+        >
+          <span
+            className="font-mono"
+            style={{
+              fontSize: '0.62rem',
+              letterSpacing: '0.24em',
+              textTransform: 'uppercase',
+              color: 'rgba(241, 237, 228, 0.72)',
+            }}
+          >
+            Desliza
+          </span>
+          <div
+            style={{
+              width: 1,
+              height: 32,
+              background: 'rgba(241, 237, 228, 0.2)',
+              overflow: 'hidden',
+              position: 'relative',
+            }}
+          >
+            <motion.div
+              animate={{ y: ['-100%', '200%'] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
               style={{
-                fontSize: '1.35rem',
-                lineHeight: 1,
-                letterSpacing: '-0.04em',
+                width: '100%',
+                height: '55%',
+                background: 'linear-gradient(180deg, transparent, var(--accent), var(--cream))',
               }}
-            >
-              R
-            </span>
+            />
           </div>
         </motion.div>
-        )}
       </section>
 
-      {/* KINETIC MARQUEE */}
+      {/* KINETIC MARQUEE WITH SCROLL DRIFT */}
       <div className="marquee-strip">
-        <div className="marquee-track">
-          {[0, 1].map((dup) => (
-            <div key={dup} style={{ display: 'flex' }}>
-              {[
-                '2 POLOS POR S/100',
-                '3 POLOS POR S/140',
-                'ALGODÓN HEAVYWEIGHT 250-260 GSM',
-                'ENVÍOS A TODO EL PERÚ POR SHALOM',
-                'CONTRAENTREGA EN LIMA',
-                'RDREST. STREETWEAR PERÚ',
-              ].map((text, idx) => (
-                <span key={`${dup}-${idx}`} className="marquee-item">
-                  <span>{text}</span>
-                  <span className="marquee-dot" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+        <motion.div style={{ x: marqueeShiftX, willChange: 'transform' }}>
+          <div className="marquee-track">
+            {[0, 1].map((dup) => (
+              <div key={dup} style={{ display: 'flex' }}>
+                {[
+                  'MOVA® DROP 01',
+                  '2 POLOS POR S/100',
+                  '3 POLOS POR S/140',
+                  'ALGODÓN HEAVYWEIGHT 250-260 GSM',
+                  'ENVÍOS A TODO EL PERÚ POR SHALOM',
+                  'CONTRAENTREGA EN LIMA',
+                ].map((text, idx) => (
+                  <span key={`${dup}-${idx}`} className="marquee-item">
+                    <span>{text}</span>
+                    <span className="marquee-star">✦</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </motion.div>
       </div>
 
       {/* COLLECTION GRID */}
-      <section className="container-xl" style={{ paddingTop: 64, paddingBottom: 40 }}>
+      <section ref={collectionRef} className="container-xl" style={{ paddingTop: 80, paddingBottom: 40 }}>
         <div
           style={{
             display: 'flex',
@@ -377,165 +286,190 @@ export const HomePage: React.FC = () => {
             justifyContent: 'space-between',
             gap: 16,
             paddingBottom: 24,
-            marginBottom: 32,
+            marginBottom: 34,
             borderBottom: '1px solid var(--line)',
           }}
         >
-          <div style={{ overflow: 'hidden' }}>
+          <motion.div style={{ x: collectionHeaderX, willChange: 'transform' }}>
             <motion.span
-              initial={{ y: '100%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.55, ease: EASE_CINEMATIC }}
+              className="font-mono"
               style={{
-                display: 'block',
-                fontSize: '0.74rem',
-                letterSpacing: '0.16em',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: '0.72rem',
+                letterSpacing: '0.14em',
                 textTransform: 'uppercase',
-                color: 'var(--ink-muted)',
+                color: 'var(--accent-hover)',
                 fontWeight: 600,
               }}
             >
-              Polos Boxy Oversize
+              ✦ Polos Boxy Oversize · 01—05
             </motion.span>
             <motion.h2
-              initial={{ y: '100%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ y: 26, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
               className="font-display"
               style={{
-                margin: '6px 0 0',
-                fontSize: 'clamp(1.8rem, 3.6vw, 3rem)',
-                fontWeight: 800,
-                letterSpacing: '-0.04em',
+                margin: '10px 0 0',
+                fontSize: 'clamp(1.75rem, 3.6vw, 2.9rem)',
+                fontWeight: 700,
                 textTransform: 'uppercase',
-                lineHeight: 1,
+                lineHeight: 1.05,
               }}
             >
               Colección
             </motion.h2>
-          </div>
+          </motion.div>
 
-          <Link
-            to="/collections/all"
-            className="nav-link"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: EASE_CINEMATIC }}
           >
-            Ver colección completa <ArrowUpRight size={15} />
-          </Link>
+            <Link to="/collections/all" className="btn-outline" style={{ padding: '10px 20px', fontSize: '0.76rem' }}>
+              Ver todo el catálogo <ArrowUpRight size={15} />
+            </Link>
+          </motion.div>
         </div>
 
         <div className="collection-grid">
           {PRODUCTS.map((product, i) => (
             <ProductCard key={product.id} product={product} index={i} />
           ))}
-
-
         </div>
       </section>
 
       {/* INTERACTIVE ARMA TU PACK STUDIO */}
-      <PackBuilderSection />
+      <motion.div
+        initial={{ opacity: 0, y: 36 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.8, ease: EASE_CINEMATIC }}
+      >
+        <PackBuilderSection />
+      </motion.div>
 
-      {/* EDITORIAL LOOKBOOK SPLIT */}
-      <section className="container-xl" style={{ paddingTop: 56, paddingBottom: 48 }}>
+      {/* EDITORIAL LOOKBOOK BENTO SPLIT WITH CONTINUOUS PARALLAX */}
+      <section ref={lookbookRef} className="container-xl" style={{ paddingTop: 64, paddingBottom: 48 }}>
         <div
+          className="mova-panel"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
-            border: '1px solid var(--line)',
-            background: 'var(--paper-alt)',
             overflow: 'hidden',
+            background: 'linear-gradient(135deg, #141416 0%, #0e0e10 100%)',
           }}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 1.06 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            style={{ position: 'relative', minHeight: 420, overflow: 'hidden' }}
-          >
+          <div style={{ position: 'relative', minHeight: 440, overflow: 'hidden' }}>
             <motion.img
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.7 }}
               src="/images/lookbook-editorial.jpg"
-              alt="RDREST. Lookbook Editorial"
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              alt={`${BRAND_NAME} Lookbook`}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                y: lookbookImgY,
+                scale: lookbookImgScale,
+                willChange: 'transform',
+              }}
             />
-          </motion.div>
+            <motion.div
+              style={{
+                position: 'absolute',
+                top: 20,
+                left: 20,
+                width: 68,
+                height: 68,
+                borderRadius: 16,
+                overflow: 'hidden',
+                border: '1px solid rgba(241, 237, 228, 0.25)',
+                boxShadow: '0 12px 28px rgba(0,0,0,0.55)',
+                y: badgeY,
+                willChange: 'transform',
+              }}
+            >
+              <img
+                src={BRAND_LOGO_BG}
+                alt={BRAND_NAME}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </motion.div>
+          </div>
 
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.75, ease: EASE_CINEMATIC }}
             style={{
-              padding: 'clamp(28px, 5vw, 60px)',
+              padding: 'clamp(28px, 5vw, 56px)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
             }}
           >
-            <span
-              style={{
-                fontSize: '0.74rem',
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: 'var(--ink-muted)',
-                fontWeight: 600,
-              }}
-            >
-              Identidad RDREST.
+            <span className="mova-pill mova-pill-accent" style={{ alignSelf: 'flex-start', marginBottom: 18 }}>
+              Identidad {BRAND_NAME}
             </span>
             <h2
               className="font-display"
               style={{
-                fontSize: 'clamp(1.8rem, 3.2vw, 2.8rem)',
-                lineHeight: 1.02,
-                margin: '12px 0 18px',
+                fontSize: 'clamp(1.6rem, 3vw, 2.5rem)',
+                lineHeight: 1.12,
+                margin: '0 0 18px',
                 textTransform: 'uppercase',
               }}
             >
-              Prendas diseñadas para durar, no solo para posar.
+              Prendas hechas para moverse contigo.
             </h2>
-            <p style={{ color: 'var(--ink-muted)', lineHeight: 1.7, marginBottom: 28 }}>
-              Cada polo RDREST. nace en Lima con algodón heavyweight de 250 a 260 GSM, hombros caídos y cuello rib de 3 cm. Silueta estructurada que mantiene su forma todo el día.
+            <p style={{ color: 'var(--cream-muted)', lineHeight: 1.72, marginBottom: 28, fontSize: '0.96rem' }}>
+              Cada polo {BRAND_NAME} nace en Lima con algodón heavyweight de 250 a 260 GSM, hombros caídos y cuello rib de 3 cm. Una silueta estructurada que destaca de día y de noche.
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/blogs/noticias" className="btn-primary">
                 Ver Lookbook <ArrowRight size={15} />
               </Link>
-              <Link to="/pages/contact" className="btn-outline">
-                Escribirnos
-              </Link>
+              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-outline">
+                <MessageCircle size={15} /> WhatsApp
+              </a>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* BRAND PILLARS */}
-      <section className="container-xl" style={{ paddingTop: 24 }}>
+      <section className="container-xl" style={{ paddingTop: 16 }}>
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
             gap: 20,
           }}
         >
           {[
             {
               icon: Layers,
+              num: '01',
               title: 'Heavyweight 250–260 GSM',
               desc: 'Algodón peruano de alto gramaje con caída boxy oversize y cuello rib reforzado.',
             },
             {
               icon: Truck,
+              num: '02',
               title: 'Envíos por Shalom & Lima',
               desc: 'Despachos a todo el Perú vía Shalom y contraentrega en Lima previa coordinación.',
             },
             {
               icon: ShieldCheck,
+              num: '03',
               title: 'Packs Automáticos',
               desc: 'Llévate 2 polos por S/100 o 3 por S/140 directamente en el carrito y checkout.',
             },
@@ -544,31 +478,46 @@ export const HomePage: React.FC = () => {
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                whileHover={{ y: -4 }}
-                style={{
-                  border: '1px solid var(--line)',
-                  background: 'var(--card-bg)',
-                  padding: 28,
-                  transition: 'border-color 0.25s ease',
-                }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.65, delay: idx * 0.1, ease: EASE_CINEMATIC }}
+                whileHover={{ y: -5 }}
+                className="mova-panel"
+                style={{ padding: 28 }}
               >
-                <Icon size={22} style={{ marginBottom: 14 }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                  <div
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      background: 'var(--accent-soft)',
+                      border: '1px solid rgba(200, 35, 44, 0.35)',
+                      color: '#ff9096',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
+                    <Icon size={20} />
+                  </div>
+                  <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--cream-muted)' }}>
+                    /{item.num}
+                  </span>
+                </div>
                 <h3
+                  className="font-display"
                   style={{
-                    fontSize: '0.95rem',
-                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    fontWeight: 600,
                     textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
                     marginBottom: 8,
+                    marginTop: 0,
                   }}
                 >
                   {item.title}
                 </h3>
-                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-muted)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--cream-muted)', lineHeight: 1.62 }}>
                   {item.desc}
                 </p>
               </motion.div>

@@ -30,7 +30,7 @@ interface CartContextValue {
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
-const STORAGE_KEY = 'rdrest_cart_v1';
+const STORAGE_KEY = 'mova_cart_v1';
 
 export function calculateBundlePricing(items: CartItem[]): PricingBreakdown {
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);

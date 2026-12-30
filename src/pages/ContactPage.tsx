@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Mail, MessageCircle, Send } from 'lucide-react';
-import { CONTACT_EMAIL, WHATSAPP_URL } from '../data/products';
+import { ArrowUpRight, Check, Mail, MessageCircle, Send } from 'lucide-react';
+import { BRAND_LOGO_BG, BRAND_NAME, CONTACT_EMAIL, WHATSAPP_LABEL, WHATSAPP_URL } from '../data/products';
 
 export const ContactPage: React.FC = () => {
   const [sent, setSent] = useState(false);
@@ -13,81 +13,111 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="container-xl" style={{ paddingTop: 48, paddingBottom: 64, maxWidth: 960 }}>
+    <div className="container-xl" style={{ paddingTop: 48, paddingBottom: 64, maxWidth: 980 }}>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        style={{ borderBottom: '1px solid var(--line)', paddingBottom: 20, marginBottom: 36 }}
+        style={{ borderBottom: '1px solid var(--line)', paddingBottom: 22, marginBottom: 36 }}
       >
-        <span style={{ fontSize: '0.74rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>
-          Atención al cliente
+        <span className="mova-pill mova-pill-accent" style={{ marginBottom: 12 }}>
+          Atención al cliente · {BRAND_NAME}
         </span>
-        <h1 className="font-display" style={{ margin: '6px 0 0', textTransform: 'uppercase', fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
+        <h1
+          className="font-display"
+          style={{ margin: 0, textTransform: 'uppercase', fontSize: 'clamp(1.9rem, 3.8vw, 2.9rem)' }}
+        >
           Contacto
         </h1>
       </motion.div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 40 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 36 }}>
         <div>
-          <p style={{ color: 'var(--ink-muted)', lineHeight: 1.7, marginBottom: 28 }}>
-            ¿Tienes dudas sobre tallas, envíos por Shalom o coordinación de contraentrega en Lima? Escríbenos directamente y te responderemos a la brevedad.
+          <p style={{ color: 'var(--cream-muted)', lineHeight: 1.72, marginBottom: 28 }}>
+            ¿Tienes dudas sobre tallas, envíos por Shalom o coordinación de contraentrega en Lima? Escríbenos directo por WhatsApp o déjanos tu mensaje aquí.
           </p>
 
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: 14 }}>
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noreferrer"
+              className="mova-panel"
               style={{
-                border: '1px solid var(--ink)',
                 padding: 18,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 14,
-                background: 'var(--card-bg)',
+                borderColor: 'rgba(200, 35, 44, 0.45)',
+                background: 'linear-gradient(135deg, #1b1213 0%, #141416 100%)',
               }}
             >
-              <MessageCircle size={22} />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.88rem', textTransform: 'uppercase' }}>WhatsApp Directo</div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>+51 925 929 835</div>
+              <img
+                src={BRAND_LOGO_BG}
+                alt={BRAND_NAME}
+                style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+              />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MessageCircle size={15} color="#ff858c" /> WhatsApp Directo
+                </div>
+                <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--cream-muted)', marginTop: 3 }}>
+                  {WHATSAPP_LABEL}
+                </div>
               </div>
+              <ArrowUpRight size={18} color="#ff858c" />
             </a>
 
             <a
               href={`mailto:${CONTACT_EMAIL}`}
+              className="mova-panel"
               style={{
-                border: '1px solid var(--line-strong)',
                 padding: 18,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 14,
               }}
             >
-              <Mail size={22} />
+              <div
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  background: 'var(--surface-elevated)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Mail size={20} />
+              </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: '0.88rem', textTransform: 'uppercase' }}>Correo Electrónico</div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{CONTACT_EMAIL}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Correo Electrónico</div>
+                <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--cream-muted)', marginTop: 3 }}>
+                  {CONTACT_EMAIL}
+                </div>
               </div>
             </a>
           </div>
         </div>
 
-        <div>
+        <div className="mova-panel" style={{ padding: 28 }}>
           {sent ? (
-            <div style={{ border: '1px solid var(--ink)', padding: 32, background: 'var(--paper-alt)' }}>
-              <Check size={28} style={{ color: '#2b6e3f', marginBottom: 10 }} />
-              <h2 className="font-display" style={{ margin: '0 0 8px', textTransform: 'uppercase' }}>
+            <div style={{ textAlign: 'center', padding: '24px 8px' }}>
+              <Check size={34} style={{ color: 'var(--success)', marginBottom: 12 }} />
+              <h2 className="font-display" style={{ margin: '0 0 8px', textTransform: 'uppercase', fontSize: '1.25rem' }}>
                 Mensaje enviado
               </h2>
-              <p style={{ color: 'var(--ink-muted)', margin: 0, lineHeight: 1.6 }}>
-                Gracias, {form.name}. Hemos recibido tu consulta y nos pondremos en contacto contigo pronto.
+              <p style={{ color: 'var(--cream-muted)', margin: 0, lineHeight: 1.65 }}>
+                Gracias, {form.name}. Hemos recibido tu consulta y te responderemos pronto.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 14 }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+                <label
+                  className="font-mono"
+                  style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, color: 'var(--cream-muted)' }}
+                >
                   Nombre
                 </label>
                 <input
@@ -99,7 +129,10 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+                <label
+                  className="font-mono"
+                  style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, color: 'var(--cream-muted)' }}
+                >
                   Correo electrónico
                 </label>
                 <input
@@ -112,7 +145,10 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+                <label
+                  className="font-mono"
+                  style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, color: 'var(--cream-muted)' }}
+                >
                   Mensaje
                 </label>
                 <textarea
@@ -124,7 +160,7 @@ export const ContactPage: React.FC = () => {
                 />
               </div>
 
-              <button type="submit" className="btn-primary">
+              <button type="submit" className="btn-accent" style={{ marginTop: 4 }}>
                 Enviar mensaje <Send size={15} />
               </button>
             </form>

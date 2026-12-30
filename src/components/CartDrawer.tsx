@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Minus, Plus, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowRight, Minus, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { BRAND_LOGO_TRANSPARENT, BRAND_NAME } from '../data/products';
 
 export const CartDrawer: React.FC = () => {
   const { items, isDrawerOpen, closeDrawer, updateQuantity, removeItem, pricing, getProduct } =
@@ -26,8 +27,8 @@ export const CartDrawer: React.FC = () => {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(12, 12, 12, 0.58)',
-              backdropFilter: 'blur(4px)',
+              background: 'rgba(0, 0, 0, 0.72)',
+              backdropFilter: 'blur(6px)',
               zIndex: 80,
             }}
           />
@@ -42,8 +43,8 @@ export const CartDrawer: React.FC = () => {
               right: 0,
               bottom: 0,
               width: 'min(100vw, 440px)',
-              background: 'var(--paper)',
-              color: 'var(--ink)',
+              background: 'var(--bg)',
+              color: 'var(--cream)',
               zIndex: 90,
               display: 'flex',
               flexDirection: 'column',
@@ -56,47 +57,71 @@ export const CartDrawer: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '20px 24px',
+                padding: '18px 24px',
                 borderBottom: '1px solid var(--line)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <ShoppingBag size={18} />
-                <span style={{ fontWeight: 700, fontSize: '0.9rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                  Tu Carrito ({pricing.totalItems})
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <img
+                  src={BRAND_LOGO_TRANSPARENT}
+                  alt={BRAND_NAME}
+                  style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+                />
+                <span
+                  className="font-mono"
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: 'var(--cream-soft)',
+                  }}
+                >
+                  Carrito ({pricing.totalItems})
                 </span>
               </div>
               <button
                 type="button"
                 onClick={closeDrawer}
                 aria-label="Cerrar carrito"
-                style={{ background: 'none', border: 0, padding: 4 }}
+                style={{
+                  background: 'var(--surface-elevated)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '999px',
+                  width: 34,
+                  height: 34,
+                  display: 'grid',
+                  placeItems: 'center',
+                  color: 'var(--cream)',
+                }}
               >
-                <X size={20} />
+                <X size={16} />
               </button>
             </div>
 
             {/* Bundle Promo Progress */}
             <div
               style={{
-                background: 'var(--stone)',
-                color: 'var(--paper)',
-                padding: '12px 24px',
+                background: 'var(--accent-soft)',
+                borderBottom: '1px solid rgba(200, 35, 44, 0.35)',
+                color: '#ffd0d3',
+                padding: '11px 24px',
                 fontSize: '0.78rem',
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
               }}
             >
-              <Sparkles size={15} color="#b89b6a" style={{ flexShrink: 0 }} />
+              <Sparkles size={15} color="#ff858c" style={{ flexShrink: 0 }} />
               <span>{pricing.nextPromoHint}</span>
             </div>
 
             {/* Items */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
               {items.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '64px 16px' }}>
-                  <p style={{ color: 'var(--ink-muted)', marginBottom: 24 }}>
+                <div style={{ textAlign: 'center', padding: '68px 16px' }}>
+                  <p style={{ color: 'var(--cream-muted)', marginBottom: 24 }}>
                     Tu carrito está vacío por ahora.
                   </p>
                   <Link to="/collections/all" onClick={closeDrawer} className="btn-primary">
@@ -104,7 +129,7 @@ export const CartDrawer: React.FC = () => {
                   </Link>
                 </div>
               ) : (
-                <div style={{ display: 'grid', gap: 16 }}>
+                <div style={{ display: 'grid', gap: 14 }}>
                   <AnimatePresence initial={false}>
                     {items.map((item) => {
                       const product = getProduct(item.productId);
@@ -120,17 +145,19 @@ export const CartDrawer: React.FC = () => {
                             display: 'grid',
                             gridTemplateColumns: '84px 1fr',
                             gap: 14,
-                            paddingBottom: 16,
-                            borderBottom: '1px solid var(--line)',
+                            padding: 12,
+                            borderRadius: '16px',
+                            background: 'var(--surface)',
+                            border: '1px solid var(--line)',
                           }}
                         >
                           <Link
                             to={`/products/${product.handle}`}
                             onClick={closeDrawer}
                             style={{
-                              background: '#fff',
-                              border: '1px solid var(--line)',
-                              aspectRatio: '1 / 1.1',
+                              background: 'var(--studio-stage)',
+                              borderRadius: '12px',
+                              aspectRatio: '1 / 1.08',
                               padding: 6,
                               display: 'grid',
                               placeItems: 'center',
@@ -149,7 +176,13 @@ export const CartDrawer: React.FC = () => {
                                 <Link
                                   to={`/products/${product.handle}`}
                                   onClick={closeDrawer}
-                                  style={{ fontWeight: 700, fontSize: '0.84rem', textTransform: 'uppercase' }}
+                                  style={{
+                                    fontFamily: 'var(--font-display)',
+                                    fontWeight: 600,
+                                    fontSize: '0.78rem',
+                                    textTransform: 'uppercase',
+                                    lineHeight: 1.25,
+                                  }}
                                 >
                                   {product.shortTitle}
                                 </Link>
@@ -157,13 +190,22 @@ export const CartDrawer: React.FC = () => {
                                   type="button"
                                   onClick={() => removeItem(item.productId, item.size)}
                                   aria-label="Eliminar"
-                                  style={{ background: 'none', border: 0, color: 'var(--ink-muted)', padding: 2 }}
+                                  style={{
+                                    background: 'none',
+                                    border: 0,
+                                    color: 'var(--cream-muted)',
+                                    padding: 2,
+                                  }}
                                 >
                                   <Trash2 size={14} />
                                 </button>
                               </div>
-                              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 2 }}>
-                                Talla: <strong>{item.size}</strong> · S/. {(product.price * item.quantity).toFixed(2)}
+                              <div
+                                className="font-mono"
+                                style={{ fontSize: '0.72rem', color: 'var(--cream-muted)', marginTop: 4 }}
+                              >
+                                Talla: <strong style={{ color: 'var(--cream)' }}>{item.size}</strong> · S/.{' '}
+                                {(product.price * item.quantity).toFixed(2)}
                               </div>
                             </div>
 
@@ -173,22 +215,28 @@ export const CartDrawer: React.FC = () => {
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   border: '1px solid var(--line-strong)',
+                                  borderRadius: '999px',
+                                  background: 'var(--bg)',
+                                  overflow: 'hidden',
                                 }}
                               >
                                 <button
                                   type="button"
                                   onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)}
-                                  style={{ background: 'none', border: 0, padding: '5px 9px' }}
+                                  style={{ background: 'none', border: 0, padding: '6px 10px', color: 'var(--cream)' }}
                                 >
                                   <Minus size={12} />
                                 </button>
-                                <span style={{ padding: '0 10px', fontSize: '0.82rem', fontWeight: 600 }}>
+                                <span
+                                  className="font-mono"
+                                  style={{ padding: '0 8px', fontSize: '0.78rem', fontWeight: 700 }}
+                                >
                                   {item.quantity}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)}
-                                  style={{ background: 'none', border: 0, padding: '5px 9px' }}
+                                  style={{ background: 'none', border: 0, padding: '6px 10px', color: 'var(--cream)' }}
                                 >
                                   <Plus size={12} />
                                 </button>
@@ -209,7 +257,7 @@ export const CartDrawer: React.FC = () => {
                 style={{
                   padding: '20px 24px 24px',
                   borderTop: '1px solid var(--line)',
-                  background: 'var(--paper-alt)',
+                  background: 'var(--surface)',
                 }}
               >
                 {pricing.discount > 0 && (
@@ -217,14 +265,14 @@ export const CartDrawer: React.FC = () => {
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      fontSize: '0.82rem',
-                      color: '#2b6e3f',
+                      fontSize: '0.8rem',
+                      color: 'var(--success)',
                       fontWeight: 600,
                       marginBottom: 8,
                     }}
                   >
                     <span>{pricing.promoLabel}</span>
-                    <span>- S/. {pricing.discount.toFixed(2)}</span>
+                    <span className="font-mono">- S/. {pricing.discount.toFixed(2)}</span>
                   </div>
                 )}
 
@@ -233,18 +281,27 @@ export const CartDrawer: React.FC = () => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'baseline',
-                    marginBottom: 16,
+                    marginBottom: 18,
                   }}
                 >
-                  <span style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+                  <span
+                    className="font-mono"
+                    style={{
+                      fontSize: '0.76rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                      color: 'var(--cream-muted)',
+                    }}
+                  >
                     Total estimado
                   </span>
                   <div style={{ textAlign: 'right' }}>
                     {pricing.discount > 0 && (
                       <span
+                        className="font-mono"
                         style={{
-                          fontSize: '0.82rem',
-                          color: 'var(--ink-muted)',
+                          fontSize: '0.78rem',
+                          color: 'var(--cream-muted)',
                           textDecoration: 'line-through',
                           marginRight: 8,
                         }}
@@ -252,14 +309,14 @@ export const CartDrawer: React.FC = () => {
                         S/. {pricing.subtotalRegular.toFixed(2)}
                       </span>
                     )}
-                    <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>
+                    <span className="font-display" style={{ fontSize: '1.2rem', fontWeight: 700 }}>
                       S/. {pricing.finalTotal.toFixed(2)}
                     </span>
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gap: 10 }}>
-                  <button type="button" onClick={goToCheckout} className="btn-primary" style={{ width: '100%' }}>
+                  <button type="button" onClick={goToCheckout} className="btn-accent" style={{ width: '100%' }}>
                     Finalizar compra <ArrowRight size={15} />
                   </button>
                   <Link

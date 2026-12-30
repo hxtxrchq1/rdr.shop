@@ -2,16 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { BRAND_NAME } from '../data/products';
 
 export const BlogPage: React.FC = () => {
   const posts = [
     {
       date: 'Diciembre 2026',
       tag: 'Campaña',
-      title: 'Castle Editorial: Everyday. Extraordinary.',
+      title: `Holiday Orbit: Always In Motion.`,
       img: '/images/castle-campaign.png',
       excerpt:
-        'Nuestra primera campaña editorial captura el contraste entre arquitectura de piedra clásica y siluetas boxy oversize pensadas para la calle.',
+        `La nueva identidad ${BRAND_NAME} mezcla contraste nocturno, energía urbana y siluetas boxy oversize pensadas para moverse contigo.`,
     },
     {
       date: 'Diciembre 2026',
@@ -28,17 +29,20 @@ export const BlogPage: React.FC = () => {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        style={{ borderBottom: '1px solid var(--line)', paddingBottom: 20, marginBottom: 36 }}
+        style={{ borderBottom: '1px solid var(--line)', paddingBottom: 22, marginBottom: 36 }}
       >
-        <span style={{ fontSize: '0.74rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>
+        <span className="mova-pill mova-pill-accent" style={{ marginBottom: 12 }}>
           Journal &amp; Campañas
         </span>
-        <h1 className="font-display" style={{ margin: '6px 0 0', textTransform: 'uppercase', fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
+        <h1
+          className="font-display"
+          style={{ margin: 0, textTransform: 'uppercase', fontSize: 'clamp(1.85rem, 3.8vw, 2.9rem)' }}
+        >
           Noticias &amp; Lookbook
         </h1>
       </motion.div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 32 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 28 }}>
         {posts.map((post, i) => (
           <motion.article
             key={post.title}
@@ -46,11 +50,12 @@ export const BlogPage: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: i * 0.1 }}
-            style={{ border: '1px solid var(--line)', background: 'var(--card-bg)', overflow: 'hidden' }}
+            className="mova-panel"
+            style={{ overflow: 'hidden' }}
           >
             <div style={{ aspectRatio: '16 / 10', overflow: 'hidden' }}>
               <motion.img
-                whileHover={{ scale: 1.04 }}
+                whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.6 }}
                 src={post.img}
                 alt={post.title}
@@ -58,16 +63,28 @@ export const BlogPage: React.FC = () => {
               />
             </div>
             <div style={{ padding: 26 }}>
-              <div style={{ fontSize: '0.74rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: 8 }}>
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '0.7rem',
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: 'var(--accent-hover)',
+                  marginBottom: 10,
+                }}
+              >
                 {post.tag} · {post.date}
               </div>
-              <h2 className="font-display" style={{ fontSize: '1.35rem', textTransform: 'uppercase', margin: '0 0 12px' }}>
+              <h2
+                className="font-display"
+                style={{ fontSize: '1.2rem', textTransform: 'uppercase', margin: '0 0 12px', lineHeight: 1.25 }}
+              >
                 {post.title}
               </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--ink-muted)', lineHeight: 1.65, marginBottom: 20 }}>
+              <p style={{ fontSize: '0.9rem', color: 'var(--cream-muted)', lineHeight: 1.68, marginBottom: 22 }}>
                 {post.excerpt}
               </p>
-              <Link to="/collections/all" className="nav-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Link to="/collections/all" className="btn-outline" style={{ padding: '10px 18px', fontSize: '0.76rem' }}>
                 Ver prendas del Drop <ArrowRight size={14} />
               </Link>
             </div>

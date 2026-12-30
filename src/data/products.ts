@@ -56,7 +56,7 @@ export const PRODUCTS: Product[] = [
     details: [
       'Estampado halftone vintage de alto detalle',
       'Silueta amplia con caída estructurada',
-      'Etiqueta tejida RDREST. en cuello interior',
+      'Etiqueta tejida MOVA® en cuello interior',
       'Costuras dobles en mangas y basta inferior',
     ],
     images: ['/images/travis-1.png', '/images/travis-2.png'],
@@ -120,7 +120,7 @@ export const PRODUCTS: Product[] = [
     fit: 'Boxy Oversize',
     fabric: '100% Algodón Pima Peruano · 250 GSM Heavyweight',
     description:
-      'Identidad pura de RDREST.: Everyday. Extraordinary. Base negra sólida con gráfica contrastada que destaca tanto de día como de noche.',
+      'Identidad pura de MOVA®: Always In Motion. Base negra sólida con gráfica contrastada que destaca tanto de día como de noche.',
     details: [
       'Algodón heavyweight 250 GSM respirable',
       'Hombro caído y manga amplia al codo',
@@ -139,7 +139,10 @@ export const SIZE_GUIDE = [
   { size: 'XL', ancho: '64 cm', largo: '78 cm', manga: '26 cm' },
 ];
 
-export const WHATSAPP_NUMBER = '51925929835';
-export const WHATSAPP_URL =
-  'https://wa.me/51925929835?text=Hola+RDREST.%2C+quisiera+consultar+sobre+sus+polos.';
-export const CONTACT_EMAIL = 'rodrigoperezrosado8@gmail.com';
+export const BRAND_NAME = 'MOVA®';
+export const BRAND_TAGLINE = 'Always In Motion.';
+export const BRAND_LOGO_BG = '/images/mova-logo-bg.png';
+export const BRAND_LOGO_TRANSPARENT = '/images/mova-logo-transparent.png';
+export const WHATSAPP_URL = 'https://wa.me/barbhomet?s=p';
+export const WHATSAPP_LABEL = 'wa.me/barbhomet?s=p';
+export const CONTACT_EMAIL = 'contacto@mova.pe';

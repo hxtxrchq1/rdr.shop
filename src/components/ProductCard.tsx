@@ -12,38 +12,20 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const { addItem } = useCart();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [hovered, setHovered] = useState(false);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -y * 6, ry: x * 6 });
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    setTilt({ rx: 0, ry: 0 });
-  };
+  const indexLabel = String(index + 1).padStart(2, '0');
 
   return (
     <motion.article
       className="garment-card"
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.55, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ perspective: 900 }}
+      onMouseLeave={() => setHovered(false)}
     >
-      <motion.div
-        animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="garment-card-stage"
-      >
+      <div className="garment-card-stage">
         {/* Top badges */}
         <div
           style={{
@@ -60,36 +42,52 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         >
           {product.badge ? (
             <span
+              className="font-mono"
               style={{
-                background: 'var(--ink)',
-                color: 'var(--paper)',
-                fontSize: '0.66rem',
+                background: 'var(--accent)',
+                color: '#fff',
+                fontSize: '0.62rem',
                 fontWeight: 700,
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                padding: '4px 8px',
+                padding: '5px 10px',
+                borderRadius: '999px',
               }}
             >
               {product.badge}
             </span>
           ) : (
-            <span />
+            <span
+              className="font-mono"
+              style={{
+                background: 'rgba(16, 16, 18, 0.08)',
+                color: '#18181b',
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                padding: '5px 9px',
+                borderRadius: '999px',
+              }}
+            >
+              #{indexLabel}
+            </span>
           )}
 
           <span
+            className="font-mono"
             style={{
-              background: hovered ? 'var(--ink)' : 'rgba(244,241,237,0.85)',
-              color: hovered ? 'var(--paper)' : 'var(--ink)',
-              border: '1px solid var(--line)',
-              fontSize: '0.64rem',
+              background: hovered ? '#101012' : 'rgba(16, 16, 18, 0.72)',
+              color: '#f1ede4',
+              fontSize: '0.6rem',
               fontWeight: 600,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
-              padding: '3px 7px',
+              padding: '4px 9px',
+              borderRadius: '999px',
               transition: 'all 0.25s ease',
             }}
           >
-            {hovered ? 'Vista 02' : 'Vista 01'}
+            {hovered ? '02 / DETALLE' : '01 / FIT'}
           </span>
         </div>
 
@@ -110,10 +108,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
         {/* Quick Add Size Bar on Hover */}
         <div className="garment-quick-add">
-          <span style={{ fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', paddingLeft: 4, whiteSpace: 'nowrap' }}>
+          <span
+            className="font-mono"
+            style={{
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: 'var(--cream-muted)',
+              whiteSpace: 'nowrap',
+            }}
+          >
             + Talla
           </span>
-          <div style={{ display: 'flex', gap: 4, flex: 1 }}>
+          <div style={{ display: 'flex', gap: 5, flex: 1 }}>
             {product.sizes.map((size) => (
               <button
                 key={size}
@@ -131,7 +139,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             ))}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Meta */}
       <Link
@@ -141,39 +149,64 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
           justifyContent: 'space-between',
           alignItems: 'flex-start',
           gap: 12,
-          paddingTop: 12,
+          padding: '16px 6px 2px',
         }}
       >
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h3
             style={{
               margin: 0,
-              fontSize: '0.88rem',
-              fontWeight: 700,
-              letterSpacing: '0.02em',
+              fontFamily: 'var(--font-display)',
+              fontSize: '0.84rem',
+              fontWeight: 600,
               textTransform: 'uppercase',
               display: 'flex',
               alignItems: 'center',
-              gap: 4,
+              gap: 6,
+              color: 'var(--cream)',
             }}
           >
-            {product.shortTitle}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {product.shortTitle}
+            </span>
             <ArrowUpRight
               size={14}
               style={{
-                opacity: hovered ? 1 : 0,
-                transform: hovered ? 'translate(0,0)' : 'translate(-4px,4px)',
+                flexShrink: 0,
+                color: hovered ? 'var(--accent-hover)' : 'var(--cream-muted)',
+                transform: hovered ? 'translate(2px, -2px)' : 'translate(0, 0)',
                 transition: 'all 0.25s ease',
               }}
             />
           </h3>
-          <p style={{ margin: '3px 0 0', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-            {product.subtitle} · {product.fit}
-          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+            <span
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: '50%',
+                background: product.colorHex,
+                border: '1px solid rgba(241, 237, 228, 0.35)',
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ fontSize: '0.76rem', color: 'var(--cream-muted)' }}>
+              {product.subtitle} · {product.fit}
+            </span>
+          </div>
         </div>
 
-        <span style={{ fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
-          S/. {product.price.toFixed(2)}
+        <span
+          className="font-mono"
+          style={{
+            fontWeight: 700,
+            fontSize: '0.88rem',
+            whiteSpace: 'nowrap',
+            color: 'var(--cream)',
+            paddingTop: 2,
+          }}
+        >
+          S/{product.price}
         </span>
       </Link>
     </motion.article>
